@@ -1,11 +1,17 @@
-// make.fun entry
-const fs = require('fs');
-const f = fs.readdirSync('/input')[0];
-const buf = fs.readFileSync('/input/' + f);
-const lines = buf.toString('utf8').split('\n');
+// make.fun entry: keep each distinct line at its last occurrence
+const fs = require("fs");
+const name = fs.readdirSync("/input")[0];
+const text = fs.readFileSync("/input/" + name, "utf8");
+const lines = text.split("\n");
 lines.pop();
-const last = new Map();
-for (let i = 0; i < lines.length; i++) last.set(lines[i], i);
-const keep = [...last.entries()].sort((a, b) => a[1] - b[1]).map(e => e[0]);
-fs.mkdirSync('/output', { recursive: true });
-fs.writeFileSync('/output/' + f.slice(0, -3) + '.out', keep.join('\n') + '\n');
+const seen = new Set();
+const kept = [];
+for (let index = lines.length - 1; index >= 0; index--) {
+  if (!seen.has(lines[index])) {
+    seen.add(lines[index]);
+    kept.push(lines[index]);
+  }
+}
+kept.reverse();
+fs.mkdirSync("/output", { recursive: true });
+fs.writeFileSync("/output/" + name.slice(0, -3) + ".out", kept.join("\n") + "\n");
